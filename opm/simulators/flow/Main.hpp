@@ -31,6 +31,7 @@
 #include <opm/models/utils/parametersystem.hpp>
 
 #include <opm/simulators/flow/Banners.hpp>
+#include <opm/simulators/flow/DisabledTracerModel.hpp>
 #include <opm/simulators/flow/FlowMain.hpp>
 #include <opm/simulators/flow/FlowProblemBlackoil.hpp>
 
@@ -86,6 +87,12 @@ struct EnableConvectiveMixing<TypeTag, TTag::FlowEarlyBird>
 template<class TypeTag>
 struct EnableDiffusion<TypeTag, TTag::FlowEarlyBird>
 { static constexpr bool value = false; };
+
+// The tracer model needs the TpfaLinearizer. The early bird never runs, but
+// MSVC instantiates the problem's virtual members along with the class.
+template<class TypeTag>
+struct TracerModel<TypeTag, TTag::FlowEarlyBird>
+{ using type = Opm::DisabledTracerModel<TypeTag>; };
 
 } // namespace Opm::Properties
 
